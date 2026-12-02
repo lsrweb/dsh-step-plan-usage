@@ -7,56 +7,11 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-step-plan-usage'
     const ROUTE = '/dsh-step-plan'
 
-    const en = {
-      'nav.title': '阶跃星辰',
-      'title': '阶跃星辰',
-      'subtitle': 'Remaining credits from StepFun',
-      'key.title': 'API Key',
-      'key.placeholder': 'sk-...',
-      'key.save': 'Verify and save',
-      'key.clear': 'Remove saved key',
-      'key.configured': 'Configured',
-      'key.missing': 'Not configured',
-      'key.source': 'Source',
-      'key.help': 'Stored in DSH Credentials; the plugin forwards it only to api.stepfun.com.',
-      'key.get': 'Get an API key',
-      'quota.title': 'Remaining credits',
-      'quota.refresh': 'Refresh',
-      'quota.loading': 'Loading…',
-      'quota.empty': 'No credit bucket was returned.',
-      'quota.remaining': 'Remaining',
-      'quota.total': 'Total',
-      'quota.used': 'Used',
-      'quota.expires': 'Plan expires',
-      'quota.observed': 'Observed at',
-      'quota.allowed': 'Calls allowed',
-      'quota.blocked': 'Calls blocked',
-      'quota.reason': 'Reason',
-      'quota.buckets': 'Credit buckets',
-      'status.error': 'Status unavailable',
-      'error.load': 'Could not load Step Plan status.',
-      'error.save': 'Could not save the API Key.',
-      'error.clear': 'Could not remove the API Key.',
-      'error.MISSING_API_KEY': 'No API Key configured. Save one above or set STEP_API_KEY.',
-      'error.UNAUTHORIZED': 'The API Key is invalid or missing.',
-      'error.FORBIDDEN': 'StepFun denied access.',
-      'error.RATE_LIMITED': 'Too many requests; try again shortly.',
-      'error.TIMEOUT': 'The request timed out.',
-      'error.NETWORK_ERROR': 'Could not connect to StepFun.',
-      'error.UPSTREAM_ERROR': 'StepFun is temporarily unavailable.',
-      'error.INVALID_RESPONSE': 'StepFun returned an invalid usage response.',
-      'error.INVALID_API_KEY': 'The API Key is empty or invalid.',
-      'error.INVALID_REQUEST': 'The request was invalid.',
-      'error.INTERNAL_ERROR': 'The plugin encountered an internal error.',
-      'success.save': 'API Key verified and saved.',
-      'success.clear': 'Saved API Key removed.',
-    }
-
     const zh = {
       'nav.title': '阶跃星辰',
       'title': '阶跃星辰',
       'subtitle': 'StepFun 套餐剩余额度',
-      'key.title': 'API Key',
+      'key.title': 'API 密钥',
       'key.placeholder': 'sk-...',
       'key.save': '验证并保存',
       'key.clear': '移除已保存密钥',
@@ -64,11 +19,11 @@ window.__ModuleLoader__.load({
       'key.missing': '未配置',
       'key.source': '来源',
       'key.help': '密钥保存在 DSH 凭据中心，仅由插件转发至 api.stepfun.com。',
-      'key.get': '获取 API Key',
+      'key.get': '获取 API 密钥',
       'quota.title': '剩余额度',
       'quota.refresh': '刷新额度',
       'quota.loading': '正在加载…',
-      'quota.empty': '接口未返回 Credit 额度桶。',
+      'quota.empty': '接口未返回额度明细。',
       'quota.remaining': '剩余',
       'quota.total': '总额',
       'quota.used': '已用',
@@ -77,25 +32,27 @@ window.__ModuleLoader__.load({
       'quota.allowed': '当前允许调用',
       'quota.blocked': '当前禁止调用',
       'quota.reason': '原因',
-      'quota.buckets': '额度桶',
+      'quota.buckets': '额度明细',
       'status.error': '状态不可用',
-      'error.load': '无法加载 Step Plan 状态。',
-      'error.save': '无法保存 API Key。',
-      'error.clear': '无法移除 API Key。',
-      'error.MISSING_API_KEY': '尚未配置 API Key。请在上方保存，或设置 STEP_API_KEY 环境变量。',
-      'error.UNAUTHORIZED': 'API Key 无效或缺失。',
+      'error.load': '无法加载阶跃星辰额度。',
+      'error.save': '无法保存 API 密钥。',
+      'error.clear': '无法移除 API 密钥。',
+      'error.MISSING_API_KEY': '尚未配置 API 密钥。请在上方保存，或设置 STEP_API_KEY 环境变量。',
+      'error.UNAUTHORIZED': 'API 密钥 无效或缺失。',
       'error.FORBIDDEN': 'StepFun 拒绝访问。',
       'error.RATE_LIMITED': '请求过于频繁，请稍后重试。',
       'error.TIMEOUT': '请求超时。',
       'error.NETWORK_ERROR': '无法连接 StepFun。',
       'error.UPSTREAM_ERROR': 'StepFun 服务暂时不可用。',
       'error.INVALID_RESPONSE': 'StepFun 返回了无效的用量响应。',
-      'error.INVALID_API_KEY': 'API Key 为空或无效。',
+      'error.INVALID_API_KEY': 'API 密钥 为空或无效。',
       'error.INVALID_REQUEST': '请求无效。',
       'error.INTERNAL_ERROR': '插件内部错误。',
-      'success.save': 'API Key 验证成功并已保存。',
-      'success.clear': '已移除保存的 API Key。',
+      'success.save': 'API 密钥 验证成功并已保存。',
+      'success.clear': '已移除保存的 API 密钥。',
     }
+
+    const keySources = { credentials: '凭据中心', env: '环境变量', environment: '环境变量', file: '凭据文件' }
 
     const css = `
       .spu-page { box-sizing: border-box; width: 100%; max-width: 780px; color: var(--dsw-alias-label-primary); font-family: inherit; }
@@ -196,7 +153,7 @@ window.__ModuleLoader__.load({
         const translated = t(key)
         if (translated && translated !== key) return translated
       }
-      return [fallback, error?.message || error].filter(Boolean).join(' ')
+      return fallback
     }
 
     function QuotaBar({ percent, label, valueText }) {
@@ -334,7 +291,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'spu-card-head' },
             h('h3', { className: 'spu-card-title' }, t('key.title')),
             status?.key?.source
-              ? h('span', { className: 'spu-badge spu-muted' }, `${t('key.source')}: ${status.key.source}`)
+              ? h('span', { className: 'spu-badge spu-muted' }, `${t('key.source')}: ${(keySources[status.key.source] ?? '其他')}`)
               : null,
           ),
           h('div', { className: 'spu-row' },
@@ -396,7 +353,7 @@ window.__ModuleLoader__.load({
               : h(React.Fragment, null,
                   h('div', { className: 'spu-hero' },
                     h('span', { className: 'spu-hero-value' }, fmtCredits(summary?.remaining)),
-                    h('span', { className: 'spu-hero-unit' }, 'Credit'),
+                    h('span', { className: 'spu-hero-unit' }, '点'),
                   ),
                   h('div', { className: 'spu-help' }, `${t('quota.remaining')} ${fmtPercent(remainingPercent)}`),
                   h(QuotaBar, {
@@ -439,7 +396,7 @@ window.__ModuleLoader__.load({
                         usage.quota.creditBuckets.map((bucket, index) => h('div', { className: 'spu-bucket', key: `${bucket.type}-${index}` },
                           h('div', { className: 'spu-bucket-head' },
                             h('span', null, bucket.type),
-                            h('span', { className: 'spu-muted' }, `${fmtCredits(bucket.remaining)} / ${fmtCredits(bucket.total)} Credit · ${fmtPercent(bucket.remainingPercent)}`),
+                            h('span', { className: 'spu-muted' }, `${fmtCredits(bucket.remaining)} / ${fmtCredits(bucket.total)} 点 · ${fmtPercent(bucket.remainingPercent)}`),
                           ),
                         )),
                       )
@@ -516,7 +473,7 @@ window.__ModuleLoader__.load({
         ? errorText(result.error, t, t('error.load'))
         : quota && Number.isFinite(percent)
           ? h(React.Fragment, null,
-              h('span', { style: { display: 'block' } }, t('quota.remaining'), ' ', fmtCredits(quota.remaining), ' / ', fmtCredits(quota.total), ' Credit · ', fmtPercent(percent)),
+              h('span', { style: { display: 'block' } }, t('quota.remaining'), ' ', fmtCredits(quota.remaining), ' / ', fmtCredits(quota.total), ' 点 · ', fmtPercent(percent)),
               h('span', null, t('quota.expires'), ' ', fmtDate(result.usage.plan?.expiresAtMs)),
             )
           : t('quota.empty'),
@@ -558,7 +515,7 @@ window.__ModuleLoader__.load({
         if (this.state.error) {
           return h('div', { className: 'spu-page' },
             h('style', null, css),
-            h('div', { className: 'spu-alert spu-error', role: 'alert' }, String(this.state.error?.message || this.state.error)),
+            h('div', { className: 'spu-alert spu-error', role: 'alert' }, '无法显示阶跃星辰设置，请重新打开页面。'),
           )
         }
         return this.props.children
@@ -570,7 +527,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => {
           const disposers = [
-            ctx.locale.register(NS, 'en', en),
+            ctx.locale.register(NS, 'en', zh),
             ctx.locale.register(NS, 'zh', zh),
           ].filter(Boolean)
           return () => disposers.forEach((dispose) => dispose())

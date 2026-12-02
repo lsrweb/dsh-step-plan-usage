@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "阶跃星辰",
-    "description": "Query Step Code Plan credits from StepFun. Open Settings > 阶跃星辰 to save an API key securely and view remaining credits. Also available through /step-plan and the step_plan_usage agent tool. The key is stored in DSH Credentials and forwarded by the plugin only to api.stepfun.com."
+    "description": "在 DeepSeek Harness 中查询阶跃星辰套餐额度。打开「设置 → 阶跃星辰」可管理 API 密钥，也可通过模型旁的浮层或 /step-plan 命令查看额度。"
   }
 }

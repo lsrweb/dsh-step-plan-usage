@@ -34,23 +34,9 @@ function keyFingerprint(apiKey) {
   return createHash('sha256').update(apiKey).digest('hex')
 }
 
-function errorMessage(error, locale = 'zh-CN') {
-  if (error instanceof StepPlanApiError && locale.toLowerCase().startsWith('en')) {
-    const messages = {
-      MISSING_API_KEY: 'No API Key configured. Save one in Settings > 阶跃星辰 or set STEP_API_KEY.',
-      UNAUTHORIZED: 'The API Key is invalid or missing.',
-      FORBIDDEN: 'StepFun denied access.',
-      RATE_LIMITED: 'Too many requests; try again shortly.',
-      TIMEOUT: 'The request timed out.',
-      NETWORK_ERROR: 'Could not connect to StepFun.',
-      UPSTREAM_ERROR: 'StepFun is temporarily unavailable.',
-      INVALID_RESPONSE: 'StepFun returned an invalid usage response.',
-      INVALID_API_KEY: 'The API Key is empty or invalid.',
-    }
-    if (messages[error.code]) return messages[error.code]
-  }
-  if (error instanceof StepPlanApiError) return error.message
-  return String(error?.message || error || 'Unknown error')
+function errorMessage(error) {
+  if (error instanceof StepPlanApiError || error instanceof TypeError) return error.message
+  return '插件处理请求时发生错误，请稍后重试。'
 }
 
 function errorStatus(error) {
@@ -98,9 +84,7 @@ export function apply(ctx, config) {
     if (!key.value) {
       throw new StepPlanApiError(
         'MISSING_API_KEY',
-        settings.locale.toLowerCase().startsWith('en')
-          ? `No API Key configured. Save one in Settings > 阶跃星辰 or set ${settings.apiKeyEnv}.`
-          : `未配置 API Key。请在「设置 > 阶跃星辰」中保存，或设置环境变量 ${settings.apiKeyEnv}。`,
+        `未配置 API 密钥。请在「设置 > 阶跃星辰」中保存，或设置环境变量 ${settings.apiKeyEnv}。`,
       )
     }
     signal?.throwIfAborted()
@@ -119,7 +103,7 @@ export function apply(ctx, config) {
 
   registerRoute('/dsh-step-plan/status', async (req, res) => {
     if (!assertTrustedRequest(req, res, ctx)) return
-    if (req.method !== 'GET') return writeJson(res, 405, { ok: false, error: 'GET only' })
+    if (req.method !== 'GET') return writeJson(res, 405, { ok: false, error: '仅支持 GET 请求。' })
     try {
       const info = await ctx.credentials.describe(settings.apiKeyEnv)
       writeJson(res, 200, {
@@ -140,7 +124,7 @@ export function apply(ctx, config) {
 
   registerRoute('/dsh-step-plan/usage', async (req, res) => {
     if (!assertTrustedRequest(req, res, ctx)) return
-    if (req.method !== 'GET') return writeJson(res, 405, { ok: false, error: 'GET only' })
+    if (req.method !== 'GET') return writeJson(res, 405, { ok: false, error: '仅支持 GET 请求。' })
     try {
       const url = new URL(req.url, 'http://localhost')
       const usage = await queryUsage(url.searchParams.get('refresh') === '1')
@@ -157,7 +141,7 @@ export function apply(ctx, config) {
   registerRoute('/dsh-step-plan/key', async (req, res) => {
     if (!assertTrustedRequest(req, res, ctx)) return
     if (req.method !== 'POST' && req.method !== 'DELETE') {
-      return writeJson(res, 405, { ok: false, error: 'POST or DELETE only' })
+      return writeJson(res, 405, { ok: false, error: '仅支持 POST 或 DELETE 请求。' })
     }
     try {
       if (req.method === 'DELETE') {
@@ -168,8 +152,8 @@ export function apply(ctx, config) {
 
       const body = await readJsonBody(req)
       const apiKey = String(body?.apiKey || '').trim()
-      if (!apiKey) return writeJson(res, 400, { ok: false, code: 'INVALID_API_KEY', error: 'API Key 不能为空' })
-      if (apiKey.length > 4096) return writeJson(res, 400, { ok: false, code: 'INVALID_API_KEY', error: 'API Key 过长' })
+      if (!apiKey) return writeJson(res, 400, { ok: false, code: 'INVALID_API_KEY', error: 'API 密钥 不能为空' })
+      if (apiKey.length > 4096) return writeJson(res, 400, { ok: false, code: 'INVALID_API_KEY', error: 'API 密钥 过长' })
 
       // Verify before persisting so an invalid key never replaces a working one.
       const usage = await fetchStepPlanUsage({ apiKey, timeoutMs: settings.timeoutMs })
@@ -188,7 +172,7 @@ export function apply(ctx, config) {
 
   ctx.effect(() => ctx.tools.register({
     name: 'step_plan_usage',
-    description: '查询 StepFun Step Code Plan 的剩余 Credit 额度、套餐名称、到期时间和观测时间。需要先在 DSH 设置中配置 StepFun API Key。',
+    description: '查询 StepFun Step Code Plan 的剩余额度、套餐名称、到期时间和观测时间。需要先在 DSH 设置中配置 StepFun API 密钥。',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -239,7 +223,7 @@ export function apply(ctx, config) {
           text: command === 'json' ? JSON.stringify(usage, null, 2) : formatUsageText(usage, settings.locale),
         }
       } catch (error) {
-        return { kind: 'error', text: errorMessage(error, settings.locale) }
+        return { kind: 'error', text: errorMessage(error) }
       }
     },
   }), 'step-plan-usage: register /step-plan command')

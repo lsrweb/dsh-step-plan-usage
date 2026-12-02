@@ -1,7 +1,7 @@
 {
   "name": "dsh-step-plan-usage",
-  "version": "0.1.0",
-  "description": "Query Step Code Plan remaining credits inside DeepSeek Harness.",
+  "version": "0.1.1",
+  "description": "在 DeepSeek Harness 中查询阶跃星辰套餐额度。",
   "repository": {"type": "git", "url": "git+https://github.com/lsrweb/dsh-step-plan-usage.git"},
   "license": "MIT",
   "type": "module",
@@ -21,6 +21,7 @@
     "icon.svg",
     "README.md",
     "README.zh.md",
+    "media/*.png",
     "LICENSE"
   ],
   "scripts": {

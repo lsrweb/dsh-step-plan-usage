@@ -89,16 +89,16 @@ test('distinguishes an empty bucket list from a real zero balance', () => {
   assert.equal(usage.summary.bucketCount, 0)
   assert.equal(usage.summary.total, null)
   assert.equal(usage.summary.remaining, null)
-  assert.match(formatUsageText(usage), /接口未返回 Credit 额度桶/)
+  assert.match(formatUsageText(usage), /接口未返回额度明细/)
   assert.doesNotMatch(formatUsageText(usage), /剩余: 0 \/ 0/)
 })
 
 test('formats a concise human-readable quota report', () => {
   const text = formatUsageText(normalizeUsage(sample))
-  assert.match(text, /剩余: 983,000,000 \/ 1,600,000,000 Credit/)
+  assert.match(text, /剩余: 983,000,000 \/ 1,600,000,000 点/)
   assert.match(text, /61\.4%/)
   assert.match(text, /Token-Plus-月付-官方原价/)
-  assert.match(formatUsageText(normalizeUsage(sample), 'en-US'), /Remaining: 983,000,000/)
+  assert.match(formatUsageText(normalizeUsage(sample), 'en-US'), /剩余: 983,000,000/)
 })
 
 test('fetches the documented endpoint with bearer authentication', async (t) => {
