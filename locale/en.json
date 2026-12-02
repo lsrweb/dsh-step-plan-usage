@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "阶跃星辰",
+    "description": "Query Step Code Plan credits from StepFun. Open Settings > 阶跃星辰 to save an API key securely and view remaining credits. Also available through /step-plan and the step_plan_usage agent tool. The key is stored in DSH Credentials and forwarded by the plugin only to api.stepfun.com."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "阶跃星辰",
+    "description": "查询 StepFun Step Code Plan 的 Credit 剩余额度。打开「设置 > 阶跃星辰」可安全保存 API Key 并查看额度，也可使用 /step-plan 命令或 step_plan_usage 工具。API Key 保存在 DSH 凭据中心，仅由插件转发至 api.stepfun.com。"
+  }
+}
